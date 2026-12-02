@@ -1,9 +1,8 @@
-pandoc: 3.1.11
-pkgdown: 2.0.9
+pandoc: 3.8.3
+pkgdown: 2.2.1
 pkgdown_sha: ~
 articles:
   intro_sjlabelled: intro_sjlabelled.html
   labelleddata: labelleddata.html
   quasiquotation: quasiquotation.html
-last_built: 2024-05-13T13:20Z
-
+last_built: 2026-12-02T19:05Z
