@@ -242,22 +242,24 @@ as_label_helper <- function(x, add.non.labelled, prefix, var.label, drop.na, dro
       drop.na = drop.na
     )
 
-    # convert to numeric
-    vn <- suppressWarnings(as.numeric(names(vnn)))
-
-    # where some values non-numeric? if yes,
-    # use value names as character values
-    if (anyNA(vn)) vn <- names(vnn)
-
     # replace values with labels
     if (is.factor(x)) {
-      # more levels than labels?
-      remain_labels <- levels(x)[!levels(x) %in% vn]
-      # set new levels
-      levels(x) <- c(vl, remain_labels)
+      old_levels <- levels(x)
+      label_index <- match(old_levels, names(vnn))
+      if (is.num.fac(x)) {
+        # get_labels() normalizes numeric values but keeps unlabelled keys as-is.
+        numeric_index <- match(as.character(as.numeric(old_levels)), names(vnn))
+        has_numeric_label <- !is.na(numeric_index)
+        label_index[has_numeric_label] <- numeric_index[has_numeric_label]
+      }
+      matched <- !is.na(label_index)
+      old_levels[matched] <- vl[label_index[matched]]
+      levels(x) <- old_levels
       # remove attributes
       x <- remove_all_labels(x)
     } else {
+      vn <- suppressWarnings(as.numeric(names(vnn)))
+      if (anyNA(vn)) vn <- names(vnn)
       x <- as.character(x)
       for (i in seq_len(length(vl))) {
         #if label is number, prevents loop from replacing again

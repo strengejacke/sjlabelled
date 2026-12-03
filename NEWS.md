@@ -11,6 +11,9 @@
 
 * Fix CRAN check issues.
 
+* Match labels to factor values in `as_label()` and `as_character()` so unused
+  labels no longer shift the labels of other values (#65, #62).
+
 # sjlabelled 1.2.0
 
 ## Breaking
