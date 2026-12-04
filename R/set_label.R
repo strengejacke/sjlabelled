@@ -12,8 +12,10 @@
 #'            to get variable labels.
 #'
 #' @param x Variable (vector), list of variables or a data frame where variables
-#'          labels should be added as attribute. For \code{var_labels()}, \code{x}
-#'          must be a data frame only.
+#'          labels should be added as attribute. For \code{var_labels()}, pass the
+#'          data frame as an unnamed argument. A named \code{x} supplies the data
+#'          frame when there is no unnamed argument and labels the \code{x} column
+#'          when the data frame is supplied positionally.
 #' @param ... Pairs of named vectors, where the name equals the variable name,
 #'          which should be labelled, and the value is the new variable label.
 #' @param label If \code{x} is a vector (single variable), use a single character string with

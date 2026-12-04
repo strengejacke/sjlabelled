@@ -9,6 +9,8 @@
 
 * `add_labels()` and `replace_labels()` support `where()` column selectors (#57).
 
+* `var_labels()` can label an `x` column when the data frame is supplied positionally (#52).
+
 * Fix CRAN check issues.
 
 # sjlabelled 1.2.0
