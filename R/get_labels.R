@@ -214,7 +214,13 @@ get_labels_helper <- function(x, attr.only, include.values, include.non.labelled
         if (length(valid.vals) != length(labels) || anyNA(match(values, valid.vals))) {
           # We now need to know, which values of "x" don't
           # have labels.
-          add_vals <- valid.vals[!valid.vals %in% values]
+          labelled_vals <- values
+          if (is.factor(x)) {
+            # A converted factor can display the retained label in place of its original value.
+            label_levels <- labels[!values %in% levels(x)]
+            labelled_vals <- c(labelled_vals, label_levels)
+          }
+          add_vals <- valid.vals[!valid.vals %in% labelled_vals]
           # add to labels
           labels <- c(labels, as.character(add_vals))
           # fix value prefix
