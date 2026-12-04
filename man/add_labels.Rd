@@ -52,6 +52,7 @@ These functions add, replace or remove value labels to or from variables.
          It removes labels from a label attribute of \code{x}.
          \cr \cr
          \code{replace_labels()} is an alias for \code{add_labels()}.
+         Both functions accept \code{tidyselect::where()} selectors for data frames.
 }
 \examples{
 \dontshow{if (require("dplyr") && require("haven")) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}

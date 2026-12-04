@@ -37,6 +37,7 @@
 #'          It removes labels from a label attribute of \code{x}.
 #'          \cr \cr
 #'          \code{replace_labels()} is an alias for \code{add_labels()}.
+#'          Both functions accept \code{tidyselect::where()} selectors for data frames.
 #'
 #' @examplesIf require("dplyr") && require("haven")
 #' # add_labels()
@@ -102,9 +103,24 @@ add_labels <- function(x, ..., labels) {
   if (is.null(labels)) stop("`labels` is NULL.", call. = FALSE)
   if (is.null(names(labels))) stop("`labels` must be a named vector.", call. = FALSE)
 
-  # evaluate arguments, generate data
-  dots <- as.character(match.call(expand.dots = FALSE)$`...`)
-  .dat <- .get_dot_data(x, dots)
+  selectors <- as.list(substitute(list(...)))[-1L]
+  has_where <- any(vapply(selectors, .has_where_selector, logical(1L)))
+
+  if (is.data.frame(x) && has_where) {
+    if (!requireNamespace("tidyselect", quietly = TRUE)) {
+      stop("Package 'tidyselect' is required to use `where()`.", call. = FALSE)
+    }
+    selectors <- lapply(rlang::enquos(...), function(selector) {
+      expr <- .prepare_label_selector(rlang::quo_get_expr(selector), x)
+      rlang::quo_set_expr(selector, expr)
+    })
+    selection <- as.call(c(list(quote(c)), selectors))
+    selected <- tidyselect::eval_select(selection, x)
+    .dat <- x[, unique(unname(selected)), drop = FALSE]
+  } else {
+    dots <- as.character(match.call(expand.dots = FALSE)[["..."]])
+    .dat <- .get_dot_data(x, dots)
+  }
 
   if (is.data.frame(x)) {
     # iterate variables of data frame
@@ -116,6 +132,39 @@ add_labels <- function(x, ..., labels) {
   }
 
   x
+}
+
+.is_label_selection_operator <- function(x) {
+  is.symbol(x) && as.character(x) %in% c("c", "(", "!", "-", "&", "|")
+}
+
+.has_where_selector <- function(selector) {
+  if (missing(selector) || !is.call(selector)) {
+    return(FALSE)
+  }
+  selector_function <- selector[[1L]]
+  nested_where <- .is_label_selection_operator(selector_function) &&
+    any(vapply(as.list(selector)[-1L], .has_where_selector, logical(1L)))
+  identical(selector_function, quote(where)) ||
+    identical(selector_function, quote(tidyselect::where)) ||
+    identical(selector_function, quote(dplyr::where)) ||
+    nested_where
+}
+
+.prepare_label_selector <- function(selector, data) {
+  selector_function <- if (is.call(selector)) selector[[1L]] else NULL
+  numeric_position <-
+    is.character(selector) && length(selector) == 1L && .is_num_chr(selector)
+  legacy_alias <- identical(selector_function, quote(starts)) || identical(selector_function, quote(ends))
+  if (numeric_position || legacy_alias) {
+    columns <- names(.get_dot_data(data, as.character(list(selector))))
+    return(match(columns, names(data)))
+  }
+  if (.is_label_selection_operator(selector_function)) {
+    operands <- lapply(as.list(selector)[-1L], .prepare_label_selector, data = data)
+    return(as.call(c(list(selector_function), operands)))
+  }
+  selector
 }
 
 add_labels_helper <- function(x, value) {

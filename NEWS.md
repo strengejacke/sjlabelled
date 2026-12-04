@@ -7,6 +7,8 @@
 
 ## Bug fixes
 
+* `add_labels()` and `replace_labels()` support `where()` column selectors (#57).
+
 * Fix CRAN check issues.
 
 # sjlabelled 1.2.0
