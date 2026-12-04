@@ -10,12 +10,14 @@ set_label(x, label)
 
 set_label(x) <- value
 
-var_labels(x, ...)
+var_labels(..., x)
 }
 \arguments{
 \item{x}{Variable (vector), list of variables or a data frame where variables
-labels should be added as attribute. For \code{var_labels()}, \code{x}
-must be a data frame only.}
+labels should be added as attribute. For \code{var_labels()}, pass the
+data frame as an unnamed argument. A named \code{x} supplies the data
+frame when there is no unnamed argument and labels the \code{x} column
+when the data frame is supplied positionally.}
 
 \item{label}{If \code{x} is a vector (single variable), use a single character string with
 the variable label for \code{x}. If \code{x} is a data frame, use a
