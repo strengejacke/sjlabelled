@@ -25,8 +25,8 @@ test_that("as_numeric uses stored values for reordered factor levels", {
   reordered <- factor(labelled, levels = c("first", "second", "third", "fourth"))
   attr(reordered, "labels") <- attr(labelled, "labels")
 
-  expect_equal(as_numeric(reordered, use.labels = TRUE), values)
-  expect_equal(
+  expect_identical(as_numeric(reordered, use.labels = TRUE), values)
+  expect_identical(
     as_numeric(reordered, use.labels = TRUE, keep.labels = FALSE),
     as.numeric(values)
   )

@@ -40,9 +40,9 @@ test_that("as_label can return ordered factors with their original value labels"
   values <- set_labels(c(4, 1, 4, NA), labels = c(Low = 1, High = 4))
 
   converted <- as_label(values, keep.labels = TRUE, ordered = TRUE)
-  expect_true(is.ordered(converted))
+  expect_s3_class(converted, "ordered")
   expect_identical(levels(converted), c("Low", "High"))
-  expect_equal(as_numeric(converted, use.labels = TRUE), values)
+  expect_identical(as_numeric(converted, use.labels = TRUE), values)
 
   data <- data.frame(response = values, other = 1:4)
   converted_data <- as_label(data, response, keep.labels = TRUE, ordered = TRUE)
@@ -55,13 +55,13 @@ test_that("prefixed labels can be converted back to their original numeric codes
   converted <- as_label(values, prefix = TRUE, keep.labels = TRUE)
 
   expect_identical(levels(converted), c("[-1] Low", "[0] Neutral", "[4] High"))
-  expect_equal(as_numeric(converted, use.labels = TRUE), values)
+  expect_identical(as_numeric(converted, use.labels = TRUE), values)
   expect_identical(get_labels(as_numeric(converted)), get_labels(values))
   expect_null(attr(remove_all_labels(converted), "sjlabelled.prefixed.values"))
 })
 
 test_that("as_numeric treats user-written prefixes as ordinary factor labels", {
   x <- factor(c("[99] High", "[12] Low"))
-  expect_equal(as_numeric(x, keep.labels = FALSE), c(2, 1))
+  expect_identical(as_numeric(x, keep.labels = FALSE), c(2, 1))
   expect_identical(get_labels(as_numeric(x)), levels(x))
 })

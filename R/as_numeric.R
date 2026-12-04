@@ -117,7 +117,7 @@ as_numeric.data.frame <- function(x, ..., start.at = NULL, keep.labels = TRUE, u
 
 
 as_numeric_helper <- function(x, start.at, keep.labels, use.labels) {
-  labels <- NULL
+  result_labels <- NULL
 
   # is already numeric?
   if (is.numeric(x)) return(x)
@@ -126,26 +126,26 @@ as_numeric_helper <- function(x, start.at, keep.labels, use.labels) {
   varlab <- get_label(x)
 
   # get labels
-  labels <- get_labels(x, attr.only = TRUE, values = "n")
+  result_labels <- get_labels(x, attr.only = TRUE, values = "n")
 
   # is character?
   if (is.character(x)) {
 
     # has labels?
-    if (!is.null(labels)) {
+    if (!is.null(result_labels)) {
 
       # sort labels correctly, therefor get "levels"
       lvls <- levels(as.factor(x))
 
       # do we have more labels than values? If yes, drop unused labels
-      if (length(labels) > length(lvls)) labels <- labels[names(labels) %in% lvls]
+      if (length(result_labels) > length(lvls)) result_labels <- result_labels[names(result_labels) %in% lvls]
 
       # it might be that we have more levels than labels, in this case
       # drop unused levels - else, ordering won't work
-      if (length(lvls) > length(labels)) lvls <- lvls[lvls %in% names(labels)]
+      if (length(lvls) > length(result_labels)) lvls <- lvls[lvls %in% names(result_labels)]
 
       # sort labels correctly
-      labels <- unname(labels[order(names(labels), lvls)])
+      result_labels <- unname(result_labels[order(names(result_labels), lvls)])
     }
 
     # convert to factor
@@ -156,7 +156,7 @@ as_numeric_helper <- function(x, start.at, keep.labels, use.labels) {
   if (is.num.fac(x)) {
 
     # retrieve "value labels"
-    if (is.null(labels)) labels <- levels(x)
+    if (is.null(result_labels)) result_labels <- levels(x)
 
     # convert to numeric via as.vector
     new_value <- as.numeric(as.vector((x)))
@@ -174,7 +174,7 @@ as_numeric_helper <- function(x, start.at, keep.labels, use.labels) {
   } else {
 
     # use non-numeric factor levels as new labels
-    labels <- levels(x)
+    result_labels <- levels(x)
     value_labels <- attr(x, "labels", exact = TRUE)
     prefixed_values <- attr(x, "sjlabelled.prefixed.values", exact = TRUE)
 
@@ -186,20 +186,19 @@ as_numeric_helper <- function(x, start.at, keep.labels, use.labels) {
       if (!is.null(prefixed_values)) {
         level_values <- prefixed_values[prefixed_values %in% value_labels]
       }
-      level_index <- match(labels, names(level_values))
-      if (is.numeric(value_labels) && !anyNA(level_index) &&
-          !anyDuplicated(names(level_values))) {
+      level_index <- match(result_labels, names(level_values))
+      if (is.numeric(value_labels) && !anyNA(level_index) && !anyDuplicated(names(level_values))) {
         new_value <- as.numeric(level_values[level_index[as.integer(x)]])
-        labels <- value_labels
+        result_labels <- value_labels
       } else {
         levels(x) <- get_values(x)
         new_value <- as.numeric(as.character(x))
       }
     } else {
       if (keep.labels && !is.null(prefixed_values)) {
-        original_labels <- names(value_labels)[match(prefixed_values[labels], value_labels)]
+        original_labels <- names(value_labels)[match(prefixed_values[result_labels], value_labels)]
         labelled <- !is.na(original_labels)
-        labels[labelled] <- original_labels[labelled]
+        result_labels[labelled] <- original_labels[labelled]
       }
 
       # check start.at value
@@ -219,7 +218,7 @@ as_numeric_helper <- function(x, start.at, keep.labels, use.labels) {
 
   # check if we should set back former variable and value labels
   if (keep.labels) {
-    new_value <- set_labels(new_value, labels = labels, force.labels = TRUE)
+    new_value <- set_labels(new_value, labels = result_labels, force.labels = TRUE)
     new_value <- set_label(new_value, label = varlab)
   }
 
