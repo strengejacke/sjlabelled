@@ -36,7 +36,8 @@ to_label(x, ...)
   var.label = NULL,
   drop.na = TRUE,
   drop.levels = FALSE,
-  keep.labels = FALSE
+  keep.labels = FALSE,
+  ordered = FALSE
 )
 }
 \arguments{
@@ -67,9 +68,12 @@ with their value labels. See 'Examples' and \code{\link{get_na}}.}
 dropped (i.e. \code{\link{droplevels}} will be applied before returning
 the result).}
 
-\item{keep.labels}{Logical, if \code{TRUE}, value labels are preserved This
-allows users to quickly convert back factors to numeric vectors with
-\code{as_numeric()}.}
+\item{keep.labels}{Logical, if \code{TRUE}, retain value labels.
+Use \code{as_numeric(x, use.labels = TRUE)} to recover the original numeric
+values from the labels, including when \code{prefix = TRUE}.}
+
+\item{ordered}{Logical. If \code{TRUE}, \code{as_label()} returns ordered
+factors. The default preserves whether existing factors are ordered.}
 }
 \value{
 A factor with the associated value labels as factor levels. If \code{x}
@@ -92,8 +96,8 @@ A factor with the associated value labels as factor levels. If \code{x}
 See 'Details' in \code{\link{get_na}}.
 }
 \note{
-Value label attributes (see \code{\link{get_labels}})
-      will be removed when converting variables to factors.
+Set \code{keep.labels = TRUE} to retain value label attributes.
+   See \code{\link{get_labels}}.
 }
 \examples{
 \dontshow{if (require("haven")) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
@@ -196,6 +200,10 @@ as_numeric(as_label(x))
 # preserve label-attributes when converting to factor, use these attributes
 # to restore original numeric values when converting back to numeric
 as_numeric(as_label(x, keep.labels = TRUE), use.labels = TRUE)
+
+# the same round trip works with ordered and prefixed factor levels
+x_factor <- as_label(x, ordered = TRUE, prefix = TRUE, keep.labels = TRUE)
+as_numeric(x_factor, use.labels = TRUE)
 
 
 # easily coerce specific variables in a data frame to factor

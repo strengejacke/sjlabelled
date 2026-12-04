@@ -175,13 +175,33 @@ as_numeric_helper <- function(x, start.at, keep.labels, use.labels) {
 
     # use non-numeric factor levels as new labels
     labels <- levels(x)
+    value_labels <- attr(x, "labels", exact = TRUE)
+    prefixed_values <- attr(x, "sjlabelled.prefixed.values", exact = TRUE)
 
     # check which numeric values to use. If value labels were
     # numeric and 'use.labels = TRUE', value labels as used
     # as values
     if (use.labels) {
-      levels(x) <- get_values(x)
+      level_values <- value_labels
+      if (!is.null(prefixed_values)) {
+        level_values <- prefixed_values[prefixed_values %in% value_labels]
+      }
+      level_index <- match(labels, names(level_values))
+      if (is.numeric(value_labels) && !anyNA(level_index) &&
+          !anyDuplicated(names(level_values))) {
+        new_value <- as.numeric(level_values[level_index[as.integer(x)]])
+        labels <- value_labels
+      } else {
+        levels(x) <- get_values(x)
+        new_value <- as.numeric(as.character(x))
+      }
     } else {
+      if (keep.labels && !is.null(prefixed_values)) {
+        original_labels <- names(value_labels)[match(prefixed_values[labels], value_labels)]
+        labelled <- !is.na(original_labels)
+        labels[labelled] <- original_labels[labelled]
+      }
+
       # check start.at value
       if (is.null(start.at)) start.at <- 1
 
@@ -193,10 +213,8 @@ as_numeric_helper <- function(x, start.at, keep.labels, use.labels) {
 
       # replace labels with numeric values
       levels(x) <- start.at:end
+      new_value <- as.numeric(as.character(x))
     }
-
-    # convert to numeric
-    new_value <- as.numeric(as.character(x))
   }
 
   # check if we should set back former variable and value labels

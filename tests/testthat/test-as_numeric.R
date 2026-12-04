@@ -15,3 +15,19 @@ test_that("as_numeric", {
   expect_equal(as_numeric(factor(c("a", "b", "c")), start.at = 4, keep.labels = FALSE), c(4,5,6))
   expect_equal(as_numeric(factor(c("d", "e", "f")), start.at = 4, keep.labels = FALSE), c(4,5,6))
 })
+
+test_that("as_numeric uses stored values for reordered factor levels", {
+  values <- set_labels(
+    c(40, -1, 30, 2, 40, NA),
+    labels = c(first = 40, second = -1, third = 30, fourth = 2)
+  )
+  labelled <- as_label(values, keep.labels = TRUE)
+  reordered <- factor(labelled, levels = c("first", "second", "third", "fourth"))
+  attr(reordered, "labels") <- attr(labelled, "labels")
+
+  expect_equal(as_numeric(reordered, use.labels = TRUE), values)
+  expect_equal(
+    as_numeric(reordered, use.labels = TRUE, keep.labels = FALSE),
+    as.numeric(values)
+  )
+})
