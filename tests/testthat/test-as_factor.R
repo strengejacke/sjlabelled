@@ -38,6 +38,7 @@ test_that("changing the reference keeps missing values distinct from an NA level
   out <- to_factor(party, ref.lvl = "partyB")
 
   expect_identical(levels(out), c("partyB", "partyA", NA))
+  expect_identical(as.integer(out), c(2L, 3L, 1L, NA_integer_))
   expect_identical(is.na(out), is.na(party))
   expect_identical(as.character(out), as.character(party))
 })
@@ -50,4 +51,5 @@ test_that("as_factor rejects ambiguous or invalid reference levels", {
   expect_error(as_factor(party, ref.lvl = "shared"), "matches more than one factor level")
   expect_error(as_factor(party, ref.lvl = c(10, 20)), "must be a single level name")
   expect_error(as_factor(party, ref.lvl = "missing"), "must be an existing level")
+  expect_error(as_factor(ordered(party), ref.lvl = "10"), "only supported for unordered factors")
 })

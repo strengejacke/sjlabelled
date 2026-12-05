@@ -172,6 +172,9 @@ to_fac_helper <- function(x, add.non.labelled, ref.lvl) {
   if (length(ref.lvl) != 1L || is.na(ref.lvl) || !(is.character(ref.lvl) || is.numeric(ref.lvl))) {
     stop("`ref.lvl` must be a single level name, value label, or number.", call. = FALSE)
   }
+  if (is.ordered(x)) {
+    stop("`ref.lvl` is only supported for unordered factors.", call. = FALSE)
+  }
 
   levels_x <- levels(x)
   numeric_levels <- is.num.fac(x)
@@ -179,19 +182,19 @@ to_fac_helper <- function(x, add.non.labelled, ref.lvl) {
     ref.lvl <- as.character(ref.lvl)
   }
 
-  if (is.character(ref.lvl) && !ref.lvl %in% levels_x) {
+  if (is.character(ref.lvl)) {
     ref.lvl <- .resolve_factor_reference(x, ref.lvl, numeric_levels)
   }
-  if (is.numeric(ref.lvl) && !ref.lvl %in% seq_along(levels_x)) {
+  if (!ref.lvl %in% seq_along(levels_x)) {
     stop("`ref.lvl` must be an existing level position.", call. = FALSE)
   }
 
-  out <- stats::relevel(x, ref = ref.lvl)
-  # Keep missing entries distinct from an explicit NA level.
-  is.na(out)[is.na(x)] <- TRUE
+  level_order <- c(ref.lvl, seq_along(levels_x)[-ref.lvl])
+  # Reorder the codes directly to preserve both NA levels and missing entries.
+  out <- match(as.integer(x), level_order)
   metadata <- attributes(x)
-  metadata$levels <- levels(out)
-  # Drop contrasts tied to the previous level order, as relevel() does.
+  metadata$levels <- levels_x[level_order]
+  # Drop contrasts tied to the previous level order.
   metadata$contrasts <- NULL
   attributes(out) <- metadata
   out
@@ -199,9 +202,14 @@ to_fac_helper <- function(x, add.non.labelled, ref.lvl) {
 
 
 .resolve_factor_reference <- function(x, ref.lvl, numeric_levels) {
+  levels_x <- levels(x)
+  position <- match(ref.lvl, levels_x)
+  if (!is.na(position)) {
+    return(position)
+  }
+
   labels <- get_labels(x, attr.only = TRUE, values = "n")
   keys <- names(labels)[labels %in% ref.lvl]
-  levels_x <- levels(x)
   if (numeric_levels) {
     levels_x <- as.character(as.numeric(levels_x))
     keys <- c(ref.lvl, keys)
@@ -210,8 +218,8 @@ to_fac_helper <- function(x, add.non.labelled, ref.lvl) {
   if (length(matches) > 1L) {
     stop("`ref.lvl` matches more than one factor level.", call. = FALSE)
   }
-  if (length(matches) == 1L) {
-    return(matches)
+  if (!length(matches)) {
+    stop("`ref.lvl` must be an existing level.", call. = FALSE)
   }
-  ref.lvl
+  matches
 }
