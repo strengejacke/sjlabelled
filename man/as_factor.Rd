@@ -3,6 +3,7 @@
 \name{as_factor}
 \alias{as_factor}
 \alias{to_factor}
+\alias{as_factor.default}
 \alias{as_factor.data.frame}
 \title{Convert variable into factor and keep value labels}
 \usage{
@@ -10,7 +11,9 @@ as_factor(x, ...)
 
 to_factor(x, ...)
 
-\method{as_factor}{data.frame}(x, ..., add.non.labelled = FALSE)
+\method{as_factor}{default}(x, add.non.labelled = FALSE, ..., ref.lvl = NULL)
+
+\method{as_factor}{data.frame}(x, ..., add.non.labelled = FALSE, ref.lvl = NULL)
 }
 \arguments{
 \item{x}{A vector or data frame.}
@@ -23,6 +26,11 @@ See 'Examples'.}
 
 \item{add.non.labelled}{Logical, if \code{TRUE}, non-labelled values also
 get value labels.}
+
+\item{ref.lvl}{Reference level for an unordered factor. Use a level name,
+a unique value label, a numeric value for factors with numeric
+levels, or a level position for other factors. The default
+\code{NULL} keeps the current level order.}
 }
 \value{
 A factor, including variable and value labels. If \code{x}
@@ -52,6 +60,9 @@ This function is intended for use with vectors that have value and variable
        with \code{\link{set_labels}} and \code{\link{set_label}}.
 }
 \examples{
+party <- factor(c("partyA", "partyB", "partyA"))
+to_factor(party, ref.lvl = "partyB")
+
 if (require("sjmisc") && require("magrittr")) {
   data(efc)
   # normal factor conversion, loses value attributes
