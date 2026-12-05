@@ -12,6 +12,10 @@
 #'          See 'Examples'.
 #' @param add.non.labelled Logical, if \code{TRUE}, non-labelled values also
 #'          get value labels.
+#' @param ref.lvl Reference level for an unordered factor. Use a level name,
+#'          a unique value label, a numeric value for factors with numeric
+#'          levels, or a level position for other factors. The default
+#'          \code{NULL} keeps the current level order.
 #'
 #' @return A factor, including variable and value labels. If \code{x}
 #'           is a data frame, the complete data frame \code{x} will be returned,
@@ -34,6 +38,9 @@
 #'            a factor and uses value labels as factor levels.
 #'
 #' @examples
+#' party <- factor(c("partyA", "partyB", "partyA"))
+#' to_factor(party, ref.lvl = "partyB")
+#'
 #' if (require("sjmisc") && require("magrittr")) {
 #'   data(efc)
 #'   # normal factor conversion, loses value attributes
@@ -82,29 +89,30 @@ as_factor <- function(x, ...) {
 to_factor <- as_factor
 
 
+#' @rdname as_factor
 #' @export
-as_factor.default <- function(x, add.non.labelled = FALSE, ...) {
-  to_fac_helper(x, add.non.labelled)
+as_factor.default <- function(x, add.non.labelled = FALSE, ..., ref.lvl = NULL) {
+  to_fac_helper(x, add.non.labelled, ref.lvl)
 }
 
 
 #' @rdname as_factor
 #' @export
-as_factor.data.frame <- function(x, ..., add.non.labelled = FALSE) {
+as_factor.data.frame <- function(x, ..., add.non.labelled = FALSE, ref.lvl = NULL) {
   dots <- sapply(eval(substitute(alist(...))), deparse)
   .dat <- .get_dot_data(x, dots)
 
   for (i in colnames(.dat)) {
-    x[[i]] <- to_fac_helper(.dat[[i]], add.non.labelled)
+    x[[i]] <- to_fac_helper(.dat[[i]], add.non.labelled, ref.lvl)
   }
 
   x
 }
 
 
-to_fac_helper <- function(x, add.non.labelled) {
+to_fac_helper <- function(x, add.non.labelled, ref.lvl) {
   # is already factor?
-  if (is.factor(x)) return(x)
+  if (is.factor(x)) return(.set_factor_reference(x, ref.lvl))
 
   # retrieve value labels
   lab <- get_labels(
@@ -153,5 +161,65 @@ to_fac_helper <- function(x, add.non.labelled) {
   attr(x, "na_values") <- na_values
   attr(x, "na.values") <- na_values
 
-  x
+  .set_factor_reference(x, ref.lvl)
+}
+
+
+.set_factor_reference <- function(x, ref.lvl) {
+  if (is.null(ref.lvl)) {
+    return(x)
+  }
+  if (length(ref.lvl) != 1L || is.na(ref.lvl) || !(is.character(ref.lvl) || is.numeric(ref.lvl))) {
+    stop("`ref.lvl` must be a single level name, value label, or number.", call. = FALSE)
+  }
+  if (is.ordered(x)) {
+    stop("`ref.lvl` is only supported for unordered factors.", call. = FALSE)
+  }
+
+  levels_x <- levels(x)
+  numeric_levels <- is.num.fac(x)
+  if (is.numeric(ref.lvl) && numeric_levels) {
+    ref.lvl <- as.character(ref.lvl)
+  }
+
+  if (is.character(ref.lvl)) {
+    ref.lvl <- .resolve_factor_reference(x, ref.lvl, numeric_levels)
+  }
+  if (!ref.lvl %in% seq_along(levels_x)) {
+    stop("`ref.lvl` must be an existing level position.", call. = FALSE)
+  }
+
+  level_order <- c(ref.lvl, seq_along(levels_x)[-ref.lvl])
+  # Reorder the codes directly to preserve both NA levels and missing entries.
+  out <- match(as.integer(x), level_order)
+  metadata <- attributes(x)
+  metadata$levels <- levels_x[level_order]
+  # Drop contrasts tied to the previous level order.
+  metadata$contrasts <- NULL
+  attributes(out) <- metadata
+  out
+}
+
+
+.resolve_factor_reference <- function(x, ref.lvl, numeric_levels) {
+  levels_x <- levels(x)
+  position <- match(ref.lvl, levels_x)
+  if (!is.na(position)) {
+    return(position)
+  }
+
+  labels <- get_labels(x, attr.only = TRUE, values = "n")
+  keys <- names(labels)[labels %in% ref.lvl]
+  if (numeric_levels) {
+    levels_x <- as.character(as.numeric(levels_x))
+    keys <- c(ref.lvl, keys)
+  }
+  matches <- which(levels_x %in% keys)
+  if (length(matches) > 1L) {
+    stop("`ref.lvl` matches more than one factor level.", call. = FALSE)
+  }
+  if (!length(matches)) {
+    stop("`ref.lvl` must be an existing level.", call. = FALSE)
+  }
+  matches
 }
