@@ -13,10 +13,11 @@ from an imported SPSS, SAS or STATA data set, via \code{\link{read_spss}},
 (vector) with variable label attribute; or a \code{list} of variables
 with variable label attributes. See 'Examples'.}
 
-\item{...}{Optional, names of variables, where labels should be retrieved.
-Required, if either data is a data frame and no vector, or if only
-selected variables from \code{x} should be used in the function.
-Convenient argument to work with pipe-chains (see 'Examples').}
+\item{...}{Optional column names. Omit these to retrieve labels for all
+columns in a data frame.
+With the optional \pkg{rlang} package, use \code{!!} to inject a
+column name, \code{!!!} to splice names, or \code{\{\{ column \}\}}
+to forward a column argument from another function.}
 
 \item{def.value}{Optional, a character string which will be returned as label
 if \code{x} has no label attribute. By default, \code{NULL} is returned.}
@@ -60,6 +61,11 @@ get_label(efc)["e42dep"]
 # 'get_label()' also works within pipe-chains
 library(magrittr)
 efc \%>\% get_label(e42dep, e16sex)
+
+if (requireNamespace("rlang", quietly = TRUE)) {
+  column <- rlang::sym("e42dep")
+  get_label(efc, !!column)
+}
 
 # set default values
 get_label(mtcars, mpg, cyl, def.value = "no var labels")
