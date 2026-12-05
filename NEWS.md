@@ -9,6 +9,8 @@
 
 * `add_labels()` and `replace_labels()` support `where()` column selectors (#57).
 
+* `set_labels()` supports tidyselect helpers such as `any_of()`, `where()`, and `matches()` (#38).
+
 * `var_labels()` can label an `x` column when the data frame is supplied positionally (#52).
 
 * Fix CRAN check issues.

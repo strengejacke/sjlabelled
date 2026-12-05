@@ -190,8 +190,24 @@ set_labels <- function(x, ...,
                        force.values = TRUE,
                        drop.na = TRUE) {
 
-  dots <- as.character(match.call(expand.dots = FALSE)$`...`)
-  .dat <- .get_dot_data(x, dots)
+  helpers <- c("all_of", "any_of", "everything", "last_col", "matches", "where")
+  namespaced_helpers <- c(helpers, "contains", "ends_with", "num_range", "one_of", "starts_with")
+  selectors <- as.list(substitute(list(...)))[-1L]
+  if (is.data.frame(x) && any(vapply(
+    selectors,
+    .has_tidy_label_selector,
+    logical(1L),
+    helpers = helpers,
+    namespaced_helpers = namespaced_helpers
+  ))) {
+    if (!requireNamespace("tidyselect", quietly = TRUE)) {
+      stop("Package 'tidyselect' is required to use these selection helpers.", call. = FALSE)
+    }
+    .dat <- .select_label_data(x, rlang::enquos(...))
+  } else {
+    dots <- as.character(match.call(expand.dots = FALSE)$`...`)
+    .dat <- .get_dot_data(x, dots)
+  }
 
   # special handling for data frames
   if (is.data.frame(x)) {

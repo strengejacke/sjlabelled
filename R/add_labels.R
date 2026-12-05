@@ -104,19 +104,13 @@ add_labels <- function(x, ..., labels) {
   if (is.null(names(labels))) stop("`labels` must be a named vector.", call. = FALSE)
 
   selectors <- as.list(substitute(list(...)))[-1L]
-  has_where <- any(vapply(selectors, .has_where_selector, logical(1L)))
+  has_where <- any(vapply(selectors, .has_tidy_label_selector, logical(1L), helpers = "where"))
 
   if (is.data.frame(x) && has_where) {
     if (!requireNamespace("tidyselect", quietly = TRUE)) {
       stop("Package 'tidyselect' is required to use `where()`.", call. = FALSE)
     }
-    selectors <- lapply(rlang::enquos(...), function(selector) {
-      expr <- .prepare_label_selector(rlang::quo_get_expr(selector), x)
-      rlang::quo_set_expr(selector, expr)
-    })
-    selection <- as.call(c(list(quote(c)), selectors))
-    selected <- tidyselect::eval_select(selection, x)
-    .dat <- x[, unique(unname(selected)), drop = FALSE]
+    .dat <- .select_label_data(x, rlang::enquos(...))
   } else {
     dots <- as.character(match.call(expand.dots = FALSE)[["..."]])
     .dat <- .get_dot_data(x, dots)
@@ -138,17 +132,37 @@ add_labels <- function(x, ..., labels) {
   is.symbol(x) && as.character(x) %in% c("c", "(", "!", "-", "&", "|")
 }
 
-.has_where_selector <- function(selector) {
+.has_tidy_label_selector <- function(selector, helpers, namespaced_helpers = helpers) {
   if (missing(selector) || !is.call(selector)) {
     return(FALSE)
   }
   selector_function <- selector[[1L]]
-  nested_where <- .is_label_selection_operator(selector_function) &&
-    any(vapply(as.list(selector)[-1L], .has_where_selector, logical(1L)))
-  identical(selector_function, quote(where)) ||
-    identical(selector_function, quote(tidyselect::where)) ||
-    identical(selector_function, quote(dplyr::where)) ||
-    nested_where
+  if (.is_label_selection_operator(selector_function)) {
+    return(any(vapply(
+      as.list(selector)[-1L],
+      .has_tidy_label_selector,
+      logical(1L),
+      helpers = helpers,
+      namespaced_helpers = namespaced_helpers
+    )))
+  }
+  if (is.symbol(selector_function)) {
+    return(as.character(selector_function) %in% helpers)
+  }
+  is.call(selector_function) &&
+    identical(selector_function[[1L]], quote(`::`)) &&
+    as.character(selector_function[[2L]]) %in% c("tidyselect", "dplyr") &&
+    as.character(selector_function[[3L]]) %in% namespaced_helpers
+}
+
+.select_label_data <- function(data, selectors) {
+  selectors <- lapply(selectors, function(selector) {
+    expr <- .prepare_label_selector(rlang::quo_get_expr(selector), data)
+    rlang::quo_set_expr(selector, expr)
+  })
+  selection <- as.call(c(list(quote(c)), selectors))
+  selected <- tidyselect::eval_select(selection, data)
+  data[, unique(unname(selected)), drop = FALSE]
 }
 
 .prepare_label_selector <- function(selector, data) {
