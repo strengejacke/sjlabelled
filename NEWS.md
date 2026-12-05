@@ -15,6 +15,8 @@
 
 * `var_labels()` can label an `x` column when the data frame is supplied positionally (#52).
 
+* `get_labels()` includes each retained factor label once when adding unlabelled values (#55).
+
 * Fix CRAN check issues.
 
 * Match labels to factor values in `as_label()` and `as_character()` so unused
