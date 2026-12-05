@@ -2,6 +2,8 @@
 
 ## Changes to functions
 
+* `get_label()` supports injecting column names from wrapper functions (#33).
+
 * `write_spss()` now uses the default compression from `haven::write_sav()`, 
   which is in line with the compression standard of SPSS files.
 

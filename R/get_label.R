@@ -13,10 +13,11 @@
 #'          \code{\link{read_sas}} or \code{\link{read_stata}}); a variable
 #'          (vector) with variable label attribute; or a \code{list} of variables
 #'          with variable label attributes. See 'Examples'.
-#' @param ... Optional, names of variables, where labels should be retrieved.
-#'            Required, if either data is a data frame and no vector, or if only
-#'            selected variables from \code{x} should be used in the function.
-#'            Convenient argument to work with pipe-chains (see 'Examples').
+#' @param ... Optional column names. Omit these to retrieve labels for all
+#'            columns in a data frame.
+#'            With the optional \pkg{rlang} package, use \code{!!} to inject a
+#'            column name, \code{!!!} to splice names, or \code{\{\{ column \}\}}
+#'            to forward a column argument from another function.
 #' @param def.value Optional, a character string which will be returned as label
 #'          if \code{x} has no label attribute. By default, \code{NULL} is returned.
 #'
@@ -53,6 +54,11 @@
 #' library(magrittr)
 #' efc %>% get_label(e42dep, e16sex)
 #'
+#' if (requireNamespace("rlang", quietly = TRUE)) {
+#'   column <- rlang::sym("e42dep")
+#'   get_label(efc, !!column)
+#' }
+#'
 #' # set default values
 #' get_label(mtcars, mpg, cyl, def.value = "no var labels")
 #'
@@ -78,8 +84,11 @@ get_label <- function(x, ..., def.value = NULL, case = NULL) {
 
 #' @export
 get_label.data.frame <- function(x, ..., def.value = NULL, case = NULL) {
-  dots <- as.character(match.call(expand.dots = FALSE)$`...`)
-  x <- .get_dot_data(x, dots)
+  dots <- match.call(expand.dots = FALSE)$`...`
+  if (length(dots) > 0L && requireNamespace("rlang", quietly = TRUE)) {
+    dots <- lapply(rlang::enquos(..., .ignore_empty = "none"), rlang::quo_get_expr)
+  }
+  x <- .get_dot_data(x, as.character(dots))
 
   sapply(seq_along(x), function(i) {
     # get label
