@@ -68,6 +68,7 @@
 <div class="section level3">
 <h3 id="changes-to-functions-1-2-1">Changes to functions<a class="anchor" aria-label="anchor" href="#changes-to-functions-1-2-1"></a></h3>
 <ul><li><p><code><a href="../reference/get_label.html">get_label()</a></code> supports injecting column names from wrapper functions (<a href="https://github.com/strengejacke/sjlabelled/issues/33" class="external-link">#33</a>).</p></li>
+<li><p><code><a href="../reference/as_label.html">as_label()</a></code> gains an <code>ordered</code> argument. Factors from <code>as_label(keep.labels = TRUE)</code> convert back to their original values with <code>as_numeric(use.labels = TRUE)</code>, also after their levels are reordered or prefixed (<a href="https://github.com/strengejacke/sjlabelled/issues/51" class="external-link">#51</a>).</p></li>
 <li><p><code><a href="../reference/write_spss.html">write_spss()</a></code> now uses the default compression from <code><a href="https://haven.tidyverse.org/reference/read_spss.html" class="external-link">haven::write_sav()</a></code>, which is in line with the compression standard of SPSS files.</p></li>
 </ul></div>
 <div class="section level3">

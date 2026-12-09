@@ -112,7 +112,8 @@
 <span>  var.label <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  drop.na <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  drop.levels <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  keep.labels <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  keep.labels <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  ordered <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -162,9 +163,14 @@ the result).</p></dd>
 
 
 <dt id="arg-keep-labels">keep.labels<a class="anchor" aria-label="anchor" href="#arg-keep-labels"></a></dt>
-<dd><p>Logical, if <code>TRUE</code>, value labels are preserved This
-allows users to quickly convert back factors to numeric vectors with
-<code><a href="as_numeric.html">as_numeric()</a></code>.</p></dd>
+<dd><p>Logical, if <code>TRUE</code>, retain value labels.
+Use <code>as_numeric(x, use.labels = TRUE)</code> to recover the original numeric
+values from the labels, including when <code>prefix = TRUE</code>.</p></dd>
+
+
+<dt id="arg-ordered">ordered<a class="anchor" aria-label="anchor" href="#arg-ordered"></a></dt>
+<dd><p>Logical. If <code>TRUE</code>, <code>as_label()</code> returns ordered
+factors. The default preserves whether existing factors are ordered.</p></dd>
 
 </dl></div>
     <div id="value">
@@ -181,8 +187,8 @@ allows users to quickly convert back factors to numeric vectors with
     </div>
     <div id="note">
     <h2>Note</h2>
-    <p>Value label attributes (see <code><a href="get_labels.html">get_labels</a></code>)
-      will be removed when converting variables to factors.</p>
+    <p>Set <code>keep.labels = TRUE</code> to retain value label attributes.
+   See <code><a href="get_labels.html">get_labels</a></code>.</p>
     </div>
 
     <div id="ref-examples">
@@ -329,6 +335,12 @@ allows users to quickly convert back factors to numeric vectors with
 <span class="r-in"><span><span class="co"># to restore original numeric values when converting back to numeric</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="as_numeric.html">as_numeric</a></span><span class="op">(</span><span class="fu">as_label</span><span class="op">(</span><span class="va">x</span>, keep.labels <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>, use.labels <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error in as_label(x, keep.labels = TRUE):</span> unused argument (keep.labels = TRUE)</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># the same round trip works with ordered and prefixed factor levels</span></span></span>
+<span class="r-in"><span><span class="va">x_factor</span> <span class="op">&lt;-</span> <span class="fu">as_label</span><span class="op">(</span><span class="va">x</span>, ordered <span class="op">=</span> <span class="cn">TRUE</span>, prefix <span class="op">=</span> <span class="cn">TRUE</span>, keep.labels <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error in as_label(x, ordered = TRUE, prefix = TRUE, keep.labels = TRUE):</span> unused arguments (ordered = TRUE, prefix = TRUE, keep.labels = TRUE)</span>
+<span class="r-in"><span><span class="fu"><a href="as_numeric.html">as_numeric</a></span><span class="op">(</span><span class="va">x_factor</span>, use.labels <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error:</span> object 'x_factor' not found</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># easily coerce specific variables in a data frame to factor</span></span></span>
