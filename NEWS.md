@@ -12,6 +12,9 @@
 * `write_spss()` now uses the default compression from `haven::write_sav()`, 
   which is in line with the compression standard of SPSS files.
 
+* `to_factor()` and `as_factor()` accept `ref.lvl` and preserve labels when
+  changing the reference level of a factor (#56).
+
 ## Bug fixes
 
 * `add_labels()` and `replace_labels()` support `where()` column selectors (#57).
