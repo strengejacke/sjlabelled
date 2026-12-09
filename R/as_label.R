@@ -24,9 +24,11 @@
 #' @param drop.levels Logical, if \code{TRUE}, unused factor levels will be
 #'    dropped (i.e. \code{\link{droplevels}} will be applied before returning
 #'    the result).
-#' @param keep.labels Logical, if \code{TRUE}, value labels are preserved This
-#'    allows users to quickly convert back factors to numeric vectors with
-#'    \code{as_numeric()}.
+#' @param keep.labels Logical, if \code{TRUE}, retain value labels.
+#'    Use \code{as_numeric(x, use.labels = TRUE)} to recover the original numeric
+#'    values from the labels, including when \code{prefix = TRUE}.
+#' @param ordered Logical. If \code{TRUE}, \code{as_label()} returns ordered
+#'    factors. The default preserves whether existing factors are ordered.
 #'
 #' @inheritParams add_labels
 #'
@@ -36,8 +38,8 @@
 #'           if \code{...} is not specified, applies to all variables in the
 #'           data frame. \code{as_character()} returns a character vector.
 #'
-#' @note Value label attributes (see \code{\link{get_labels}})
-#'       will be removed when converting variables to factors.
+#' @note Set \code{keep.labels = TRUE} to retain value label attributes.
+#'    See \code{\link{get_labels}}.
 #'
 #' @details See 'Details' in \code{\link{get_na}}.
 #'
@@ -142,6 +144,10 @@
 #' # to restore original numeric values when converting back to numeric
 #' as_numeric(as_label(x, keep.labels = TRUE), use.labels = TRUE)
 #'
+#' # the same round trip works with ordered and prefixed factor levels
+#' x_factor <- as_label(x, ordered = TRUE, prefix = TRUE, keep.labels = TRUE)
+#' as_numeric(x_factor, use.labels = TRUE)
+#'
 #'
 #' # easily coerce specific variables in a data frame to factor
 #' # and keep other variables, with their class preserved
@@ -158,27 +164,45 @@ to_label <- as_label
 
 
 #' @export
-as_label.default <- function(x, add.non.labelled = FALSE, prefix = FALSE, var.label = NULL, drop.na = TRUE, drop.levels = FALSE, keep.labels = FALSE, ...) {
-  as_label_helper(x, add.non.labelled, prefix, var.label, drop.na, drop.levels, keep.labels)
+as_label.default <- function(x,
+                             add.non.labelled = FALSE,
+                             prefix = FALSE,
+                             var.label = NULL,
+                             drop.na = TRUE,
+                             drop.levels = FALSE,
+                             keep.labels = FALSE,
+                             ...,
+                             ordered = FALSE) {
+  as_label_helper(x, add.non.labelled, prefix, var.label, drop.na, drop.levels, keep.labels, ordered)
 }
 
 
 #' @rdname as_label
 #' @export
-as_label.data.frame <- function(x, ..., add.non.labelled = FALSE, prefix = FALSE, var.label = NULL, drop.na = TRUE, drop.levels = FALSE, keep.labels = FALSE) {
+as_label.data.frame <- function(x, ...,
+                                add.non.labelled = FALSE,
+                                prefix = FALSE,
+                                var.label = NULL,
+                                drop.na = TRUE,
+                                drop.levels = FALSE,
+                                keep.labels = FALSE,
+                                ordered = FALSE) {
   dots <- sapply(eval(substitute(alist(...))), deparse)
   .dat <- .get_dot_data(x, dots)
 
   # iterate variables of data frame
   for (i in colnames(.dat)) {
-    x[[i]] <- as_label_helper(.dat[[i]], add.non.labelled, prefix, var.label, drop.na, drop.levels, keep.labels)
+    x[[i]] <- as_label_helper(
+      .dat[[i]], add.non.labelled, prefix, var.label, drop.na, drop.levels, keep.labels, ordered
+    )
   }
 
   x
 }
 
 
-as_label_helper <- function(x, add.non.labelled, prefix, var.label, drop.na, drop.levels, keep.labels) {
+as_label_helper <- function(x, add.non.labelled, prefix, var.label, drop.na, drop.levels,
+                            keep.labels, ordered = FALSE) {
   # prefix labels?
   if (prefix)
     iv <- "p"
@@ -275,16 +299,23 @@ as_label_helper <- function(x, add.non.labelled, prefix, var.label, drop.na, dro
   # drop unused levels?
   if (drop.levels && is.factor(x)) x <- droplevels(x)
 
+  if (ordered && is.factor(x) && !is.ordered(x)) {
+    class(x) <- c("ordered", class(x))
+  }
+
   # set back variable labels
   if (!is.null(var_lab)) x <- suppressWarnings(set_label(x, label = var_lab))
 
   # check if we should set back former variable and value labels
-  if (keep.labels && !prefix) {
-    labels.names <- names(labels)
-    labels.values <- unname(labels)
-    labels <- labels.names
-    names(labels) <- labels.values
-    x <- set_labels(x, labels = labels, force.labels = TRUE)
+  if (keep.labels && !is.null(labels)) {
+    label_values <- stats::setNames(names(labels), labels)
+    x <- set_labels(x, labels = label_values, force.labels = TRUE)
+    if (prefix && is.numeric(attr(x, "labels", exact = TRUE))) {
+      # Save the generated text with its code and original label so conversion can match levels
+      # without parsing them. Labels that share a code cannot be told apart by the code alone.
+      attr(x, "sjlabelled.prefixed.values") <- stats::setNames(as.numeric(label_values), vl)
+      attr(x, "sjlabelled.prefixed.labels") <- stats::setNames(names(label_values), vl)
+    }
   }
 
   # return as factor

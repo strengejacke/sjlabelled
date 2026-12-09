@@ -4,6 +4,11 @@
 
 * `get_label()` supports injecting column names from wrapper functions (#33).
 
+* `as_label()` gains an `ordered` argument. Factors from
+  `as_label(keep.labels = TRUE)` convert back to their original values with
+  `as_numeric(use.labels = TRUE)`, also after their levels are reordered or
+  prefixed (#51).
+
 * `write_spss()` now uses the default compression from `haven::write_sav()`, 
   which is in line with the compression standard of SPSS files.
 
