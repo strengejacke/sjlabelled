@@ -2,12 +2,16 @@
 
 ## Changes to functions
 
+* `get_label()` supports injecting column names from wrapper functions (#33).
+
 * `write_spss()` now uses the default compression from `haven::write_sav()`, 
   which is in line with the compression standard of SPSS files.
 
 ## Bug fixes
 
 * `add_labels()` and `replace_labels()` support `where()` column selectors (#57).
+
+* `set_labels()` supports tidyselect helpers such as `any_of()`, `where()`, and `matches()` (#38).
 
 * `var_labels()` can label an `x` column when the data frame is supplied positionally (#52).
 

@@ -30,6 +30,10 @@
 #'           variable name(s); or with removed label-attribute if
 #'           \code{label = ""}.
 #'
+#' @details Both functions store variable labels on \code{Date} vectors.
+#'          R's printing and \code{str()} methods can omit the label
+#'          from their output. Use \code{\link{get_label}} to read it.
+#'
 #' @examples
 #' # manually set value and variable labels
 #' dummy <- sample(1:4, 40, replace = TRUE)
@@ -47,6 +51,11 @@
 #' )
 #' dummy <- set_label(dummy, c("Variable A", "Variable B", "Variable C"))
 #' str(dummy)
+#'
+#' # Read the variable label of a date column
+#' visits <- data.frame(day = as.Date("2020-01-01"))
+#' visits <- var_labels(visits, day = "Visit date")
+#' get_label(visits$day)
 #'
 #' # remove one variable label
 #' dummy <- set_label(dummy, c("Variable A", "", "Variable C"))
