@@ -311,8 +311,10 @@ as_label_helper <- function(x, add.non.labelled, prefix, var.label, drop.na, dro
     label_values <- stats::setNames(names(labels), labels)
     x <- set_labels(x, labels = label_values, force.labels = TRUE)
     if (prefix && is.numeric(attr(x, "labels", exact = TRUE))) {
-      # Save the generated text and its codes so conversion can match levels without parsing them.
+      # Save the generated text with its code and original label so conversion can match levels
+      # without parsing them. Labels that share a code cannot be told apart by the code alone.
       attr(x, "sjlabelled.prefixed.values") <- stats::setNames(as.numeric(label_values), vl)
+      attr(x, "sjlabelled.prefixed.labels") <- stats::setNames(names(label_values), vl)
     }
   }
 

@@ -58,6 +58,20 @@ test_that("prefixed labels can be converted back to their original numeric codes
   expect_identical(as_numeric(converted, use.labels = TRUE), values)
   expect_identical(get_labels(as_numeric(converted)), get_labels(values))
   expect_null(attr(remove_all_labels(converted), "sjlabelled.prefixed.values"))
+  expect_null(attr(remove_all_labels(converted), "sjlabelled.prefixed.labels"))
+})
+
+test_that("prefixed labels that share a numeric code keep their own label", {
+  values <- set_labels(c(1, 2, 1), labels = c(First = 1, Alias = 1, Second = 2))
+  converted <- as_label(values, prefix = TRUE, keep.labels = TRUE)
+
+  expect_identical(levels(converted), c("[1] First", "[1] Alias", "[2] Second"))
+  expect_identical(get_labels(as_numeric(converted)), c("First", "Alias", "Second"))
+  expect_identical(
+    get_labels(as_numeric(converted)),
+    get_labels(as_numeric(as_label(values, keep.labels = TRUE)))
+  )
+  expect_identical(as_numeric(converted, use.labels = TRUE), values)
 })
 
 test_that("as_numeric treats user-written prefixes as ordinary factor labels", {

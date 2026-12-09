@@ -177,6 +177,7 @@ as_numeric_helper <- function(x, start.at, keep.labels, use.labels) {
     result_labels <- levels(x)
     value_labels <- attr(x, "labels", exact = TRUE)
     prefixed_values <- attr(x, "sjlabelled.prefixed.values", exact = TRUE)
+    prefixed_labels <- attr(x, "sjlabelled.prefixed.labels", exact = TRUE)
 
     # check which numeric values to use. If value labels were
     # numeric and 'use.labels = TRUE', value labels as used
@@ -195,8 +196,8 @@ as_numeric_helper <- function(x, start.at, keep.labels, use.labels) {
         new_value <- as.numeric(as.character(x))
       }
     } else {
-      if (keep.labels && !is.null(prefixed_values)) {
-        original_labels <- names(value_labels)[match(prefixed_values[result_labels], value_labels)]
+      if (keep.labels && !is.null(prefixed_labels)) {
+        original_labels <- unname(prefixed_labels[result_labels])
         labelled <- !is.na(original_labels)
         result_labels[labelled] <- original_labels[labelled]
       }
