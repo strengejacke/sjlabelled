@@ -173,6 +173,11 @@ term_labels <- function(models, mark.cat = FALSE, case = NULL, prefix = c("none"
   # of labels is done automatically
   lbs <- convert_case(lbs, case, ...)
 
+  # labels for interaction terms, e.g. "a:b" -> "label of a \u00d7 label of b"
+  ia <- .interaction_labels(models, lbs, fl)
+  lbs <- ia$lbs
+  fl <- ia$fl
+
   # check if attribute is requested
   if (mark.cat) attr(lbs, "category.value") <- fl
 
@@ -183,6 +188,32 @@ term_labels <- function(models, mark.cat = FALSE, case = NULL, prefix = c("none"
 #' @rdname term_labels
 #' @export
 get_term_labels <- term_labels
+
+
+# Interaction coefficients (e.g. "Petal.Width:Speciesversicolor") get the
+# labels of their components, joined by " \u00d7 ", as in the parameter names
+# that sjPlot::tab_model() shows for unlabelled data. Coefficients with a
+# component that has no label are skipped.
+.interaction_labels <- function(models, lbs, fl, sep = " \u00d7 ") {
+  coef_names <- unique(unlist(lapply(models, function(.x) {
+    tryCatch(
+      insight::find_parameters(.x, effects = "fixed", flatten = TRUE),
+      error = function(e) NULL
+    )
+  })))
+  coef_names <- coef_names[grepl(":", coef_names, fixed = TRUE)]
+  coef_names <- setdiff(coef_names, names(lbs))
+
+  for (i in coef_names) {
+    pos <- match(strsplit(i, ":", fixed = TRUE)[[1]], names(lbs))
+    if (!anyNA(pos)) {
+      lbs[i] <- paste(lbs[pos], collapse = sep)
+      fl <- c(fl, any(fl[pos]))
+    }
+  }
+
+  list(lbs = lbs, fl = fl)
+}
 
 
 prepare.labels <- function(x, catval, style = c("varname", "label")) {
