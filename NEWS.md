@@ -2,6 +2,10 @@
 
 ## Changes to functions
 
+* `as_numeric()` assigns value labels to the matching values for numeric
+  factors whose levels are not sorted numerically, such as `"1"`, `"10"`,
+  `"2"`.
+
 * `get_label()` supports injecting column names from wrapper functions (#33).
 
 * `as_label()` gains an `ordered` argument. Factors from

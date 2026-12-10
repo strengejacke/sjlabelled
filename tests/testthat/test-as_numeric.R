@@ -31,3 +31,10 @@ test_that("as_numeric uses stored values for reordered factor levels", {
     as.numeric(values)
   )
 })
+
+test_that("as_numeric, labels follow numeric order of factor levels", {
+  x <- factor(c("1", "2", "10", "2"))
+  out <- as_numeric(x)
+  expect_equal(as.vector(out), c(1, 2, 10, 2))
+  expect_equal(attr(out, "labels"), c(`1` = 1, `2` = 2, `10` = 10))
+})
