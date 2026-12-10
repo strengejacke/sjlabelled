@@ -2,7 +2,7 @@
 
 ## Changes to functions
 
-* `term_labels()` / `get_term_labels()` return labels for interaction terms, built from the labels of the component terms and joined by `" * "` (#24).
+* `term_labels()` / `get_term_labels()` return labels for interaction terms, built from the labels of the component terms and joined by `" × "` (#24).
 
 * `get_label()` supports injecting column names from wrapper functions (#33).
 

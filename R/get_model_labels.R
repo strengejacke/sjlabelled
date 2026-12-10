@@ -173,7 +173,7 @@ term_labels <- function(models, mark.cat = FALSE, case = NULL, prefix = c("none"
   # of labels is done automatically
   lbs <- convert_case(lbs, case, ...)
 
-  # labels for interaction terms, e.g. "a:b" -> "label of a * label of b"
+  # labels for interaction terms, e.g. "a:b" -> "label of a \u00d7 label of b"
   ia <- .interaction_labels(models, lbs, fl)
   lbs <- ia$lbs
   fl <- ia$fl
@@ -191,10 +191,10 @@ get_term_labels <- term_labels
 
 
 # Interaction coefficients (e.g. "Petal.Width:Speciesversicolor") get the labels
-# of their components, joined by " * " (the separator used by insight for
-# interaction terms). Coefficients with a component that has no label are
+# of their components, joined by " \u00d7 " (as in the parameter names that
+# sjPlot::tab_model() shows for unlabelled data). Coefficients with a component that has no label are
 # skipped.
-.interaction_labels <- function(models, lbs, fl, sep = " * ") {
+.interaction_labels <- function(models, lbs, fl, sep = " \u00d7 ") {
   coef_names <- unique(unlist(lapply(models, function(.x) {
     tryCatch(
       insight::find_parameters(.x, effects = "fixed", flatten = TRUE),

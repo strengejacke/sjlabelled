@@ -10,17 +10,17 @@ test_that("term_labels labels interaction terms", {
   out <- get_term_labels(m)
   expect_identical(
     out[["Petal.Width:Speciesversicolor"]],
-    "Petal width * versicolor"
+    "Petal width \u00d7 versicolor"
   )
   expect_identical(
     out[["Petal.Width:Speciesvirginica"]],
-    "Petal width * virginica"
+    "Petal width \u00d7 virginica"
   )
 
   out <- get_term_labels(m, prefix = "label")
   expect_identical(
     out[["Petal.Width:Speciesvirginica"]],
-    "Petal width * Species of flower: virginica"
+    "Petal width \u00d7 Species of flower: virginica"
   )
 
   out <- get_term_labels(m, mark.cat = TRUE)
