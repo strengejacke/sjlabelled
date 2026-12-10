@@ -156,7 +156,10 @@ as_numeric_helper <- function(x, start.at, keep.labels, use.labels) {
   if (is.num.fac(x)) {
 
     # retrieve "value labels"
-    if (is.null(result_labels)) result_labels <- levels(x)
+    # levels are sorted as strings, but labels are assigned to sorted values
+    if (is.null(result_labels)) {
+      result_labels <- levels(x)[order(as.numeric(levels(x)))]
+    }
 
     # convert to numeric via as.vector
     new_value <- as.numeric(as.vector((x)))
