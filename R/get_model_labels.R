@@ -190,10 +190,10 @@ term_labels <- function(models, mark.cat = FALSE, case = NULL, prefix = c("none"
 get_term_labels <- term_labels
 
 
-# Interaction coefficients (e.g. "Petal.Width:Speciesversicolor") get the labels
-# of their components, joined by " \u00d7 " (as in the parameter names that
-# sjPlot::tab_model() shows for unlabelled data). Coefficients with a component that has no label are
-# skipped.
+# Interaction coefficients (e.g. "Petal.Width:Speciesversicolor") get the
+# labels of their components, joined by " \u00d7 ", as in the parameter names
+# that sjPlot::tab_model() shows for unlabelled data. Coefficients with a
+# component that has no label are skipped.
 .interaction_labels <- function(models, lbs, fl, sep = " \u00d7 ") {
   coef_names <- unique(unlist(lapply(models, function(.x) {
     tryCatch(
