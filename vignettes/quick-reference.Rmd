@@ -1,0 +1,67 @@
+---
+title: "sjlabelled quick reference"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{sjlabelled quick reference}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+A variable label describes a column. Value labels describe the codes stored in that column. This example uses synthetic attendance responses.
+
+## Add and inspect labels
+
+```{r}
+library(sjlabelled)
+
+survey <- data.frame(attended = c(0, 1, 1, 9, NA_real_))
+survey$attended <- set_label(survey$attended, "Attended the session")
+survey$attended <- set_labels(
+  survey$attended,
+  labels = c(No = 0, Yes = 1, Unknown = 9)
+)
+
+get_label(survey$attended)
+get_labels(survey$attended, values = "n")
+```
+
+`set_label()` sets the column description. `set_labels()` maps stored codes to descriptions. For several columns in a pipe, use `var_labels()` to set the column descriptions by name.
+
+## Convert to categories or recover codes
+
+Use `as_label()` to make a factor for plots or tables. Keep the value labels as metadata if you will convert the factor back to its original numeric codes.
+
+```{r}
+attendance <- as_label(survey$attended, keep.labels = TRUE)
+table(attendance, useNA = "ifany")
+as_numeric(attendance, use.labels = TRUE)
+```
+
+## Mark a missing value code
+
+If the survey codebook defines `9` as missing, use `set_na()` to convert it to an ordinary `NA`. This function requires the **sjmisc** package.
+
+```{r, eval=requireNamespace("sjmisc", quietly = TRUE)}
+clean <- set_na(survey, attended, na = 9)
+table(as_label(clean$attended), useNA = "ifany")
+```
+
+## Import and export
+
+`read_data()` chooses a reader based on the file extension. Use `convert.factors = FALSE` to keep the stored numeric codes and their labels. Import and export require **haven**.
+
+```{r, eval=requireNamespace("haven", quietly = TRUE), message=FALSE}
+path <- tempfile(fileext = ".sav")
+write_spss(survey, path)
+imported <- read_data(path, convert.factors = FALSE)
+unlink(path)
+
+get_label(imported$attended)
+get_labels(imported$attended, values = "n")
+```
+
+See [Labelled Data and the sjlabelled-Package](intro_sjlabelled.html) for tagged missing values, and [Working with Labelled Data](labelleddata.html) for plotting and copying labels.
