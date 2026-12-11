@@ -7,6 +7,8 @@ This package contains utility functions that are useful when working with labell
 
 Basically, this package covers reading and writing data between other statistical packages (like 'SPSS') and R, based on the haven and foreign packages; hence, this package also includes functions to make working with labelled data easier. This includes easy ways to get, set or change value and variable label attributes, to convert labelled vectors into factors or numeric (and vice versa), or to deal with multiple declared missing values.
 
+Start with the [sjlabelled quick reference](https://strengejacke.github.io/sjlabelled/articles/quick-reference.html).
+
 ## Installation
 
 ### Latest development build
