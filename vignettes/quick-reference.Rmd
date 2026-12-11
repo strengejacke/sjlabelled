@@ -33,10 +33,10 @@ get_labels(survey$attended, values = "n")
 
 ## Convert to categories or recover codes
 
-Use `as_label()` to make a factor for plots or tables. Keep the value labels as metadata if you will convert the factor back to its original numeric codes.
+Use `sjlabelled::as_label()` to make a factor for plots or tables. Keep the value labels as metadata if you will convert the factor back to its original numeric codes.
 
 ```{r}
-attendance <- as_label(survey$attended, keep.labels = TRUE)
+attendance <- sjlabelled::as_label(survey$attended, keep.labels = TRUE)
 table(attendance, useNA = "ifany")
 as_numeric(attendance, use.labels = TRUE)
 ```
@@ -47,7 +47,7 @@ If the survey codebook defines `9` as missing, use `set_na()` to convert it to a
 
 ```{r, eval=requireNamespace("sjmisc", quietly = TRUE)}
 clean <- set_na(survey, attended, na = 9)
-table(as_label(clean$attended), useNA = "ifany")
+table(sjlabelled::as_label(clean$attended), useNA = "ifany")
 ```
 
 ## Import and export
