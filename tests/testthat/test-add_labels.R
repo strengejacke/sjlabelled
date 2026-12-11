@@ -58,3 +58,28 @@ test_that("where composes with other selectors and with legacy aliases", {
   result <- add_labels(data, starts("not"), -where(is.numeric), labels = labels)
   expect_identical(labeled(result), "note")
 })
+
+test_that("add_labels can label a previously unlabelled missing tag", {
+  skip_if_not_installed("haven")
+
+  x <- haven::labelled(c(0, 1, NA, haven::tagged_na("r")), c(No = 0, Yes = 1))
+  result <- add_labels(x, labels = c(Unsure = haven::tagged_na("r")))
+  expect_identical(get_na(result, as.tag = TRUE), c(Unsure = "NA(r)"))
+  expect_identical(haven::na_tag(result), haven::na_tag(x))
+  expect_identical(as_character(result, drop.na = FALSE), c("No", "Yes", NA, "Unsure"))
+
+  result <- add_labels(result, labels = c(Declined = haven::tagged_na("d")))
+  expect_identical(
+    get_na(result, as.tag = TRUE),
+    c(Declined = "NA(d)", Unsure = "NA(r)")
+  )
+
+  expect_message(
+    result <- replace_labels(result, labels = c(Refused = haven::tagged_na("r"))),
+    "Unsure"
+  )
+  expect_identical(
+    sort(get_na(result, as.tag = TRUE)),
+    c(Declined = "NA(d)", Refused = "NA(r)")
+  )
+})
