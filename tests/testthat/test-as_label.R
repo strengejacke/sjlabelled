@@ -79,3 +79,30 @@ test_that("as_numeric treats user-written prefixes as ordinary factor labels", {
   expect_identical(as_numeric(x, keep.labels = FALSE), c(2, 1))
   expect_identical(get_labels(as_numeric(x)), levels(x))
 })
+
+test_that("as_label uses labels for selected Stata missing tags", {
+  skip_if_not_installed("haven")
+
+  x <- haven::labelled(
+    c(0, 1, NA, haven::tagged_na("r"), haven::tagged_na("d"), haven::tagged_na("z")),
+    c(No = 0, Yes = 1, Unsure = haven::tagged_na("r"), Declined = haven::tagged_na("d")),
+    label = "Question"
+  )
+  file <- tempfile(fileext = ".dta")
+  on.exit(unlink(file))
+  haven::write_dta(data.frame(response = x), file)
+  data <- read_stata(file, convert.factors = FALSE)
+
+  expected <- c("No", "Yes", NA, "Unsure", "Declined", NA)
+  result <- as_label(data$response, drop.na = FALSE, drop.levels = TRUE)
+  expect_true(is.factor(result))
+  expect_identical(as.vector(result), expected)
+  expect_identical(get_label(result), "Question")
+  expect_identical(as.vector(as_label(data, response, drop.na = FALSE)$response), expected)
+  expect_identical(as.vector(as_character(data$response, drop.na = FALSE)), expected)
+  expect_identical(
+    as.vector(as_label(data$response, drop.na = FALSE, prefix = TRUE)),
+    c("[0] No", "[1] Yes", NA, "[NA(r)] Unsure", "[NA(d)] Declined", NA)
+  )
+  expect_identical(as.vector(as_label(data$response)), c("No", "Yes", rep(NA_character_, 4)))
+})

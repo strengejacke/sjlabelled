@@ -30,6 +30,10 @@
 * Match labels to factor values in `as_label()` and `as_character()` so unused
   labels no longer shift the labels of other values (#65, #62).
 
+* `add_labels()` can label a previously unlabelled missing tag.
+  `as_label()` and `as_character()` display those labels when
+  `drop.na = FALSE` (#58).
+
 # sjlabelled 1.2.0
 
 ## Breaking

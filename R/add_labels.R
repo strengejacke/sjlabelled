@@ -221,26 +221,18 @@ add_labels_helper <- function(x, value) {
   if (requireNamespace("haven", quietly = TRUE)) {
     # get current NA values - requires haven
     current.na <- get_na(x)
-    # replace tagged NA
-    if (any(haven::is_tagged_na(value))) {
-      # get tagged NAs
+    # replace tagged NA labels with matching tags
+    if (!is.null(current.na) && any(haven::is_tagged_na(value))) {
       value_tag <- haven::na_tag(value)[haven::is_tagged_na(value)]
-      cna_tag <- haven::na_tag(current.na)
+      doubles <- which(haven::na_tag(current.na) %in% value_tag)
 
-      # find matches (replaced NA), i.e. see if 'x' has any
-      # tagged NA values that match the tagged NA specified in 'value'
-      doubles <- na.omit(match(value_tag, cna_tag))
-
-      # tell user if we found any tagged NA, and that these will be replaced
-      if (any(doubles)) {
+      if (length(doubles) > 0) {
         message(sprintf(
           "tagged NA '%s' was replaced with new value label.\n",
           names(current.na)[doubles]
         ))
+        current.na <- current.na[-doubles]
       }
-
-      # remove multiple tagged NA
-      current.na <- current.na[-doubles]
     }
   }
 

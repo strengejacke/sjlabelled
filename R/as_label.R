@@ -218,37 +218,6 @@ as_label_helper <- function(x, add.non.labelled, prefix, var.label, drop.na, dro
   # get labels
   labels <- NULL
 
-  # keep missings?
-  if (!drop.na) {
-
-    ## TODO enable replacing tagged NA again
-
-  #   # get NA
-  #   current.na <- get_na(x)
-  #
-  #   # any NA?
-  #   if (!is.null(current.na)) {
-  #     if (!requireNamespace("haven", quietly = TRUE)) {
-  #       stop("Package 'haven' required for this function. Please install it.")
-  #     }
-  #     # we have to set all NA labels at once, else NA loses tag
-  #     # so we prepare a dummy label-vector, where we copy all different
-  #     # NA labels to `x` afterwards
-  #     dummy_na <- rep("", times = length(x))
-  #
-  #     # iterare NA
-  #     for (i in seq_len(length(current.na))) {
-  #       dummy_na[haven::na_tag(x) == haven::na_tag(current.na[i])] <- names(current.na)[i]
-  #     }
-  #
-  #     x[haven::is_tagged_na(x)] <- dummy_na[haven::is_tagged_na(x)]
-  #   }
-  # } else {
-    # in case x has tagged NA's we need to be sure to convert
-    # those into regular NA's, because else saving would not work
-    x[is.na(x)] <- NA
-  }
-
   # get value labels
   vl <- get_labels(x, attr.only = TRUE, values = iv,
                    non.labelled = add.non.labelled,
@@ -284,7 +253,16 @@ as_label_helper <- function(x, add.non.labelled, prefix, var.label, drop.na, dro
     } else {
       vn <- suppressWarnings(as.numeric(names(vnn)))
       if (anyNA(vn)) vn <- names(vnn)
+      # Use the same keys for missing tags as get_labels().
+      tags <- if (!drop.na && is.double(x) && anyNA(x) &&
+                  requireNamespace("haven", quietly = TRUE)) {
+        haven::na_tag(x)
+      }
       x <- as.character(x)
+      if (!is.null(tags)) {
+        tagged <- !is.na(tags)
+        x[tagged] <- paste0("NA(", tags[tagged], ")")
+      }
       for (i in seq_len(length(vl))) {
         #if label is number, prevents loop from replacing again
         x[x == vn[i]] <- paste0(vl[i], "_X_")
