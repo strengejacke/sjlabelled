@@ -21,7 +21,8 @@
 #' @param path.cat Optional, the file path to the SAS catalog file.
 #' @param encoding The character encoding used for the file. This defaults to the encoding
 #'    specified in the file, or UTF-8. Use this argument to override the default
-#'    encoding stored in the file.
+#'    encoding stored in the file. For SPSS files saved with Windows Traditional
+#'    Chinese code page 950, use \code{encoding = "CP950"}.
 #' @param verbose Logical, if \code{TRUE}, a progress bar is displayed that indicates
 #'    the progress of converting the imported data.
 #' @param atomic.to.fac Deprecated, please use `convert.factors` instead.
@@ -30,6 +31,9 @@
 #'   \code{\link{get_labels}} and variable labels with \code{\link{get_label}}.
 #'
 #' @note These are wrapper functions for \CRANpkg{haven}'s \code{read_*}-functions.
+#'   If an SPSS import reports an invalid byte sequence, try \code{haven::read_sav()}
+#'   with the same file and encoding. The SPSS wrapper passes the encoding to
+#'   that reader before processing variable and value labels.
 #'
 #' @details These read-functions behave slightly differently from \pkg{haven}'s
 #'   read-functions:
