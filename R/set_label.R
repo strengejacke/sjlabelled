@@ -24,11 +24,18 @@
 #'          Use \code{label = ""} to remove labels-attribute from \code{x}, resp.
 #'          set any value of vector \code{label} to \code{""} to remove specific variable
 #'          label attributes from a data frame's variable.
+#' @param attribute For \code{set_label()}, the name of the attribute to set.
+#'          The default, \code{"label"}, sets variable labels as described above.
+#'          For other attributes, \code{label} supplies the value to store.
+#'          For a data frame or list of variables, provide one value per
+#'          variable or a named list of values for the variables to update.
+#'          Use \code{NULL} for a variable to remove its attribute.
 #' @param value See \code{label}.
 #'
 #' @return \code{x}, with variable label attribute(s), which contains the
 #'           variable name(s); or with removed label-attribute if
-#'           \code{label = ""}.
+#'           \code{label = ""}. When \code{attribute} is set to another name,
+#'           \code{set_label()} returns \code{x} with that attribute updated.
 #'
 #' @details Both functions store variable labels on \code{Date} vectors.
 #'          R's printing and \code{str()} methods can omit the label
@@ -56,6 +63,12 @@
 #' visits <- data.frame(day = as.Date("2020-01-01"))
 #' visits <- var_labels(visits, day = "Visit date")
 #' get_label(visits$day)
+#'
+#' # Store a formatting function on one column
+#' prices <- data.frame(price = c(12, 15), quantity = c(1, 3))
+#' format_price <- function(x) sprintf("$%.2f", x)
+#' prices <- set_label(prices, list(price = format_price), attribute = "format")
+#' attr(prices$price, "format")(prices$price)
 #'
 #' # remove one variable label
 #' dummy <- set_label(dummy, c("Variable A", "", "Variable C"))
@@ -103,7 +116,11 @@
 #'     get_label()
 #' }
 #' @export
-set_label <- function(x, label) {
+set_label <- function(x, label, attribute = "label") {
+  if (!identical(attribute, "label")) {
+    return(.set_variable_attribute(x, label, attribute))
+  }
+
   # do we have all necessary arguments?
   if (!is.null(label) && !is.null(x)) {
     # if we have a data frame, we need a variable label
@@ -145,6 +162,36 @@ set_label <- function(x, label) {
         # set label attribute
         attr(x, "label") <- label
     }
+  }
+  x
+}
+
+
+.set_variable_attribute <- function(x, value, attribute) {
+  if (!is.character(attribute) || !isTRUE(nzchar(attribute, keepNA = TRUE))) {
+    stop("`attribute` must be a single non-empty string.", call. = FALSE)
+  }
+
+  if (!is.list(x)) {
+    attr(x, attribute) <- value
+    return(x)
+  }
+
+  variables <- names(value)
+  valid_values <- is.list(value) || is.atomic(value)
+  all_variables <- !is.null(variables) || length(value) == length(x)
+  if (!valid_values || !all_variables) {
+    stop("Supply an attribute value for each variable or a named list.", call. = FALSE)
+  }
+
+  if (is.null(variables)) {
+    variables <- seq_along(x)
+  } else if (any(!variables %in% names(x))) {
+    stop("Unknown variable name in the attribute values.", call. = FALSE)
+  }
+
+  for (i in seq_along(variables)) {
+    attr(x[[variables[i]]], attribute) <- value[[i]]
   }
   x
 }

@@ -9,6 +9,9 @@
   `as_numeric(use.labels = TRUE)`, also after their levels are reordered or
   prefixed (#51).
 
+* `set_label()` accepts an `attribute` name for storing custom variable
+  attributes, including formatting functions (#53).
+
 * `write_spss()` now uses the default compression from `haven::write_sav()`, 
   which is in line with the compression standard of SPSS files.
 
