@@ -6,7 +6,7 @@
 \alias{var_labels}
 \title{Add variable label(s) to variables}
 \usage{
-set_label(x, label)
+set_label(x, label, attribute = "label")
 
 set_label(x) <- value
 
@@ -26,6 +26,13 @@ Use \code{label = ""} to remove labels-attribute from \code{x}, resp.
 set any value of vector \code{label} to \code{""} to remove specific variable
 label attributes from a data frame's variable.}
 
+\item{attribute}{For \code{set_label()}, the name of the attribute to set.
+The default, \code{"label"}, sets variable labels as described above.
+For other attributes, \code{label} supplies the value to store.
+For a data frame or list of variables, provide one value per
+variable or a named list of values for the variables to update.
+Use \code{NULL} for a variable to remove its attribute.}
+
 \item{value}{See \code{label}.}
 
 \item{...}{Pairs of named vectors, where the name equals the variable name,
@@ -34,7 +41,8 @@ which should be labelled, and the value is the new variable label.}
 \value{
 \code{x}, with variable label attribute(s), which contains the
           variable name(s); or with removed label-attribute if
-          \code{label = ""}.
+          \code{label = ""}. When \code{attribute} is set to another name,
+          \code{set_label()} returns \code{x} with that attribute updated.
 }
 \description{
 This function adds variable labels as attribute
@@ -70,6 +78,12 @@ str(dummy)
 visits <- data.frame(day = as.Date("2020-01-01"))
 visits <- var_labels(visits, day = "Visit date")
 get_label(visits$day)
+
+# Store a formatting function on one column
+prices <- data.frame(price = c(12, 15), quantity = c(1, 3))
+format_price <- function(x) sprintf("$\%.2f", x)
+prices <- set_label(prices, list(price = format_price), attribute = "format")
+attr(prices$price, "format")(prices$price)
 
 # remove one variable label
 dummy <- set_label(dummy, c("Variable A", "", "Variable C"))
