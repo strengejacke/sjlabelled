@@ -17,6 +17,12 @@
 
 ## Bug fixes
 
+* `term_labels()`, `get_term_labels()`, `response_labels()` and `get_dv_labels()`
+  no longer print warnings from `insight::get_data()` when the model data cannot
+  be recovered. `response_labels()` and `get_dv_labels()` used to return
+  "Dependent variable" in this case, because the warning sent them to their
+  error handler. They now return the name of the response.
+
 * `add_labels()` and `replace_labels()` support `where()` column selectors (#57).
 
 * `set_labels()` supports tidyselect helpers such as `any_of()`, `where()`, and `matches()` (#38).
