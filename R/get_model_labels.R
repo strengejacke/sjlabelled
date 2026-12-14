@@ -69,7 +69,7 @@ term_labels <- function(models, mark.cat = FALSE, case = NULL, prefix = c("none"
 
   # get model terms and model frame
   m <- try(lapply(models, function(.x) insight::find_predictors(.x, flatten = TRUE)), silent = TRUE)
-  mf <- try(lapply(models, function(.x) insight::get_data(.x)[, -1, drop = FALSE]), silent = TRUE)
+  mf <- try(lapply(models, function(.x) insight::get_data(.x, verbose = FALSE)[, -1, drop = FALSE]), silent = TRUE)
 
   # return NULL on error
   if (inherits(m, "try-error") || inherits(mf, "try-error")) {
@@ -243,7 +243,7 @@ response_labels <- function(models, case = NULL, multi.resp = FALSE, mv = FALSE,
   mf <- tryCatch({
     mapply(
       function(x, y) {
-        m <- insight::get_data(x)
+        m <- insight::get_data(x, verbose = FALSE)
         if (mv && inherits(x, "brmsfit"))
           colnames(m) <- gsub(pattern = "_", replacement = "", x = colnames(m), fixed = TRUE)
         y <- y[obj_has_name(m, y)]

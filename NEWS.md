@@ -17,6 +17,9 @@
 
 ## Bug fixes
 
+* `term_labels()` and `get_term_labels()` no longer print warnings from
+  `insight::get_data()` when the model data cannot be recovered.
+
 * `add_labels()` and `replace_labels()` support `where()` column selectors (#57).
 
 * `set_labels()` supports tidyselect helpers such as `any_of()`, `where()`, and `matches()` (#38).
