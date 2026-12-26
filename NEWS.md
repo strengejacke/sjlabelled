@@ -30,6 +30,9 @@
 * Match labels to factor values in `as_label()` and `as_character()` so unused
   labels no longer shift the labels of other values (#65, #62).
 
+* `set_na()` removes the label of the value that is set to `NA` when the labels
+  are not sorted by value, and keeps the labels of tagged `NA` values.
+
 # sjlabelled 1.2.0
 
 ## Breaking

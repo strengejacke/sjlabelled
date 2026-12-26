@@ -192,8 +192,6 @@ set_na_helper <- function(x, value, drop.levels, as.tag, var.name) {
 
   # check if value is a named vector
   na.names <- names(value)
-  # get values for value labels
-  lab.values <- get_values(x, drop.na = FALSE)
 
   # no tagged NA's for date values
   if (inherits(x, "Date")) as.tag <- FALSE
@@ -236,7 +234,7 @@ set_na_helper <- function(x, value, drop.levels, as.tag, var.name) {
       # find associated values in x and set them as tagged NA
       x[x %in% value[i]] <- haven::tagged_na(as.character(value[i]))
       # is na-value in labelled values?
-      lv <- which(lab.values == value[i])
+      lv <- which(attr(x, "labels", exact = TRUE) == value[i])
       # if yes, replace label
       if (!sjmisc::is_empty(lv)) {
         # for tagged NA, use tag as new attribute
@@ -266,11 +264,13 @@ set_na_helper <- function(x, value, drop.levels, as.tag, var.name) {
     }
   }
 
-  # remove unused value labels
-  removers <- which(get_values(x) %in% value)
+  # remove unused value labels. Select them by their value, because the labels
+  # need not be sorted. Labels of tagged NA values are kept.
+  labs <- attr(x, "labels", exact = TRUE)
+  removers <- labs %in% value
 
-  if (!is.null(removers) && !sjmisc::is_empty(removers, first.only = TRUE)) {
-    attr(x, "labels") <- val.lab[-removers]
+  if (any(removers)) {
+    attr(x, "labels") <- labs[!removers]
   }
 
   # if we have a factor, check if we have unused levels now due to NA
